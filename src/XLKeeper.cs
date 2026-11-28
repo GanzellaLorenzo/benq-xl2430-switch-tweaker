@@ -55,8 +55,10 @@ class Program
     // Intensity o scaler nunca precisa recalcular a fase do strobe.
     //   Intensity 24 -> duty 2 -> 0.33 ms (mais nitido, mais escuro)
     //   Intensity 20 -> duty 6 -> 1.00 ms (mais claro)
+    // TESTE: perfis identicos. Apertar qualquer botao so restaura o Standard,
+    // sem nenhuma escrita de strobe. Serve para isolar se o latch vem do 0xDC.
     static readonly uint[] PROFILE_AREA = { 48, 48, 48 };
-    static readonly uint[] PROFILE_INTENSITY = { 24, 22, 20 };
+    static readonly uint[] PROFILE_INTENSITY = { 20, 20, 20 };
     static readonly string[] PROFILE_NAME = { "Game 0.33ms", "Medio 0.67ms", "Daily 1.00ms" };
 
     static readonly string logPath = Path.Combine(Path.GetTempPath(), "xlkeeper.log");
