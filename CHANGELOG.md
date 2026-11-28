@@ -5,6 +5,16 @@ afternoon, so the version numbers track the actual order of discoveries.
 
 ---
 
+## v13
+
+- **Area fixo em 48.** Medido: a transicao de Area (44 -> 48) travava o scanout
+  com imagem dupla mesmo com todos os VCPs corretos, e o pulso DDC *nao*
+  destravava - so o bounce do dispositivo de video, que nao serve durante o jogo.
+  Variando apenas o Intensity o scaler nunca recalcula a fase do strobe.
+- Perfis: 1 = 48/24 (0,33 ms, game), 2 = 48/22 (0,67 ms), 3 = 48/20 (1,00 ms,
+  daily). `Area + duty <= 54` em todos.
+- Medido: 12 de 12 trocas corretas em 3 rodadas.
+
 ## v12
 
 - **Leitura estável** (`ReadStable`): o cache DDC devolve valor velho, então uma

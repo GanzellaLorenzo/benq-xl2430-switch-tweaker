@@ -50,9 +50,14 @@ class Program
     // Area also sets where the crosstalk band sits: higher area pushes it to the
     // bottom edge, lower area drags it into view. So each profile keeps Area as
     // high as its duty allows.
-    static readonly uint[] PROFILE_AREA = { 48, 46, 44 };
-    static readonly uint[] PROFILE_INTENSITY = { 20, 18, 16 };
-    static readonly string[] PROFILE_NAME = { "FPS nitido 1.00ms", "Dia 1.33ms", "Claro 1.67ms" };
+    // Area fica FIXO em 48. Foi a transicao de Area (44 -> 48) que travava o
+    // scanout com imagem dupla mesmo com todos os VCPs corretos. Variando so o
+    // Intensity o scaler nunca precisa recalcular a fase do strobe.
+    //   Intensity 24 -> duty 2 -> 0.33 ms (mais nitido, mais escuro)
+    //   Intensity 20 -> duty 6 -> 1.00 ms (mais claro)
+    static readonly uint[] PROFILE_AREA = { 48, 48, 48 };
+    static readonly uint[] PROFILE_INTENSITY = { 24, 22, 20 };
+    static readonly string[] PROFILE_NAME = { "Game 0.33ms", "Medio 0.67ms", "Daily 1.00ms" };
 
     static readonly string logPath = Path.Combine(Path.GetTempPath(), "xlkeeper.log");
     static readonly string pausePath = Path.Combine(Path.GetTempPath(), "xlkeeper.pause");
