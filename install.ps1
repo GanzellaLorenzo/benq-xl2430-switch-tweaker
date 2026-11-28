@@ -1,11 +1,28 @@
 #requires -Version 5.0
+[CmdletBinding()]
+param([switch]$Force)
+
 $ErrorActionPreference = 'Stop'
 
-# Installs the built keeper to %LOCALAPPDATA%\XLKeeper and registers it to
-# start at logon, in the user's interactive session.
+# ---------------------------------------------------------------------------
+# DEPRECATED. This installs a watchdog that writes 0xDC = 0 whenever an
+# S-Switch button is pressed, to undo the preset. That write was measured to
+# latch the scaler: the screen becomes a permanent double image, no register
+# shows it, and only a video-device bounce or a power cycle clears it.
 #
-# The /it flag is not optional: DDC/CI only works from the session that owns
-# the display. A task running as SYSTEM in session 0 cannot reach the monitor.
+# Use XL2430.exe (build-app.ps1) instead, and cover the preset buttons.
+# ---------------------------------------------------------------------------
+
+if (-not $Force) {
+    Write-Host ''
+    Write-Host '  O keeper esta DESCONTINUADO.' -ForegroundColor Yellow
+    Write-Host '  Escrever 0xDC=0 trava o scaler e deixa a imagem dupla.' -ForegroundColor Yellow
+    Write-Host '  Use o XL2430.exe (build-app.ps1) e cubra os botoes do puck.' -ForegroundColor Yellow
+    Write-Host ''
+    Write-Host '  Se quiser reproduzir as medicoes mesmo assim: .\install.ps1 -Force' -ForegroundColor DarkGray
+    Write-Host ''
+    exit 1
+}
 
 $exe = Join-Path $PSScriptRoot 'XLKeeper.exe'
 if (-not (Test-Path $exe)) {

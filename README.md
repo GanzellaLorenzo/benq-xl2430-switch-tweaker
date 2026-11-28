@@ -1,74 +1,80 @@
-# BenQ XL2430 S-Switch Tweaker
+# BenQ XL2430 notes and tools
 
-Turn the S-Switch preset buttons on a **BenQ/Zowie XL2430 (XL2430T)** into real, safe profiles — and stop them from wrecking your color calibration and your blur reduction.
+Everything learned about a **BenQ/Zowie XL2430** (firmware V014-20190306): the
+VCP map, the EDID timing, a desktop profile picker, an EDID restore script, and
+a long list of things that do **not** work.
 
-A ~6 KB Windows watchdog that watches one DDC/CI register and puts things back in under a second.
-
-```
-button 1  →  Area 48 / Intensity 20 / AMA High / Full   (1.00 ms strobe)
-button 2  →  Area 44 / Intensity 18 / AMA High / Full   (1.33 ms)
-button 3  →  Area 40 / Intensity 16 / AMA High / Full   (1.67 ms)
-Auto Mode →  forced off
-```
+The interesting part of this repository is the negative result: **you cannot fix
+the S-Switch preset buttons over DDC/CI on this panel.** The reasoning, the
+measurements and the dead ends are documented so nobody has to repeat them.
 
 ---
 
-## The problem
+## What actually works
 
-On the XL2430/XL2430T the S-Switch preset buttons are **not** normal profiles. Pressing one:
-
-1. Loads the **low-level color LUT of FPS1, FPS2 or RTS** — not the one you saved. Saving "Standard" into Gamer 1 only saves the OSD numbers; the color pipeline stays hardwired to FPS1. BenQ called this *"by design"*. It was never fixed, not even in the final firmware V014-20190306.
-2. **Also resets the strobe** to `Area 10 / Intensity 10`, silently destroying a tuned blur-reduction setup.
-3. On some units, **leaves Instant Mode stuck**: the flag still reads `ON`, but the scaler falls back to frame buffering. With a large vertical total that shows up as a permanent double image — and it does **not** go away by turning Blur Reduction off.
-
-Point 3 is the nasty one. It looks like a broken panel. It is not.
-
----
-
-## The fix
-
-The monitor exposes its picture mode over DDC/CI as **VCP `0xDC`**:
-
-| Value | Mode |
+| Tool | What it does |
 |---|---|
-| `0` | Standard |
-| `0x18` (24) | Gamer 1 |
-| `0x19` (25) | Gamer 2 |
-| `0x1A` (26) | Gamer 3 |
-
-`0xDC` is writable. Writing `0` restores Standard **and** the stored strobe values in one shot. So instead of fighting the buttons, the watchdog simply listens and rewrites:
+| **`XL2430.exe`** | Desktop app. Pick Game / Médio / Daily / Leitura and it applies through DDC. Never touches the picture mode. |
+| **`tools/restore-edid.ps1`** | Recreates the 110 Hz / VT 1500 mode after a Windows reinstall, without CRU. |
+| `tools/Caps.cs`, `tools/PerfProbe.cs` | Read the capabilities string; measure DDC latency and frame timing. |
+| `docs/` | VCP map, CRU recipe, performance measurements, troubleshooting. |
 
 ```
-poll 0xDC every 700 ms
-  if != 0  →  restore Standard
-              pulse Instant Mode (0xD5: 0 → 1)   ← this is what unsticks the scaler
-              set Area / Intensity for that button
-              set AMA High (0xF0 = 1)
-              set Display Mode Full (0x86 = 2)
-              set Gamma 5 (0x72 = 160)
-
-DDC stopped answering
-  arm "needs relock"
-
-DDC answers again (monitor woke up)
-  wait 900 ms → same restore, profile 1
+XL2430.exe
+  Game      48/24  0.33 ms  blur on   brightness 100
+  Médio     48/22  0.67 ms  blur on   brightness 100
+  Daily     48/20  1.00 ms  blur on   brightness 100
+  Leitura   48/--   blur off          brightness 25
 ```
 
-Every write is preceded by a read (`SetIfDiffers`). Reads never flicker, writes
-do — this is what keeps the flicker count at two instead of six.
+Build it with `build-app.ps1`. It refuses to apply while the monitor is in a
+preset, because that would need a write to the picture mode — see below.
 
-### Wake from sleep
+---
 
-The monitor comes back from standby with the scanout latched in a half-buffered
-state: **permanent double image that survives turning Blur Reduction off**, and
-that only an Instant Mode edge clears. Nothing in Windows reports it, and the
-`0xD5` flag keeps reading `1`.
+## Deprecated: the keeper
 
-The watchdog detects it because the DDC channel drops while the panel is asleep,
-arms itself, and re-locks on the first successful read. Measured at **2.0 s**
-from wake to correct image, unattended.
+`src/XLKeeper.cs` is a watchdog that restores Standard whenever an S-Switch
+button is pressed. **Do not install it.** It was built, shipped, and then
+proven to cause the very bug it was meant to fix.
 
-The button press still happens. It just gets undone — and turned into *your* profile.
+What happens, measured on hardware:
+
+1. Pressing a puck button is harmless — the firmware applies the preset
+   internally and nothing breaks.
+2. The keeper then writes `0xDC = 0` over DDC to undo it.
+3. **That write latches the scaler.** The whole screen becomes a permanent
+   double image.
+4. No register shows the problem: `0xDC` reads `0`, `0x4D` reads `1`, `0x55`
+   reads `1`, everything looks correct while the image is doubled.
+5. Toggling Instant Mode over DDC does **not** clear it. Only bouncing the
+   video device (or power cycling the monitor) does — neither is acceptable
+   during a game.
+
+The keeper's profiles also made it worse: transitioning `Area` between 44 and 48
+latched the scaler on its own, so even the fast path was unreliable.
+
+`install.ps1` now refuses to run without `-Force`, and prints this warning.
+
+The practical answer is physical: **cover the 1/2/3 and Auto buttons**, keep the
+wheel and Return. If you press one by accident, hold **Return for 8 s** — that
+path is internal to the firmware and does not latch.
+
+---
+
+## The problem, for context
+
+The S-Switch preset buttons are not normal profiles. Pressing one:
+
+1. Loads the **low-level colour LUT of FPS1, FPS2 or RTS** — not the one you
+   saved. Saving "Standard" into Gamer 1 only saves the OSD numbers; the colour
+   pipeline stays hardwired to FPS1. BenQ called this *"by design"*, and it was
+   never fixed, not even in the final firmware V014-20190306.
+2. Resets the strobe to `Area 10 / Intensity 10`, destroying a tuned
+   blur-reduction setup.
+3. On some units, leaves the scaler latched — the double image above.
+
+You cannot repair (1) from software. You can only avoid it.
 
 ---
 
@@ -114,44 +120,19 @@ At 120 Hz it drops to 50. Keep your profiles under the limit or the backlight wi
 
 ---
 
-## Install
+## Build and install
 
 Requires Windows + .NET Framework 4.x (built into Windows 10/11). No SDK.
 
 ```powershell
-.\build.ps1        # compiles src\XLKeeper.cs with the bundled csc.exe
-.\install.ps1      # copies to %LOCALAPPDATA%\XLKeeper and registers a logon task
+.\build-app.ps1     # compiles tools\XLProfiles.cs into %USERPROFILE%\Desktop\XL2430.exe
 ```
 
-`install.ps1` registers the task as **interactive only** (`/it`) — DDC/CI needs the user session, it does not work from session 0.
+Put it wherever you like and pin it to the taskbar.
 
-### Uninstall
-
-```powershell
-.\uninstall.ps1
-```
-
-### Pause without uninstalling
-
-```cmd
-echo. > %TEMP%\xlkeeper.pause
-del %TEMP%\xlkeeper.pause
-```
-
----
-
-## Configure your profiles
-
-Edit the two arrays at the top of `src/XLKeeper.cs`, rebuild, reinstall:
-
-```csharp
-static readonly uint[] PROFILE_AREA      = { 48, 44, 40 };
-static readonly uint[] PROFILE_INTENSITY = { 20, 18, 16 };
-```
-
-Index 0 = button 1, index 1 = button 2, index 2 = button 3.
-
-Respect `Area + (26 − Intensity) ≤ 6000 / refresh`.
+The deprecated keeper still builds (`build.ps1`) and still installs
+(`install.ps1 -Force`) for anyone who wants to reproduce the measurements — but
+read the section above first.
 
 ---
 
@@ -159,11 +140,11 @@ Respect `Area + (26 − Intensity) ≤ 6000 / refresh`.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Double image that survives Blur Reduction OFF | Instant Mode stuck | toggle `Picture → Instant Mode` OFF→ON, or let the watchdog do it |
+| Double image that survives Blur Reduction OFF | scaler latched | power cycle the monitor, or bounce the video device. Toggling Instant Mode over DDC does **not** work |
 | Backlight cuts out | Area + duty above the ceiling | lower Area |
-| Nothing happens | task running in session 0 | re-register with `/it` |
-| Values revert on their own | another tool writing `0xDC` | close Display Pilot / OorBuster |
-| Watchdog fights your OSD changes | by design | it only restores *after* a preset press |
+| Monitor not found | DDC/CI disabled, or the app is not in the interactive session | `System → DDC/CI → ON` |
+| App refuses to apply | monitor is in a preset | hold **Return 8 s** on the S-Switch |
+| Values revert | another tool writing the same VCP | close Display Pilot / OorBuster |
 
 More in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 
