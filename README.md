@@ -24,7 +24,7 @@ XL2430.exe
   Game      48/24  0.33 ms  blur on   brightness 100
   Médio     48/22  0.67 ms  blur on   brightness 100
   Daily     48/20  1.00 ms  blur on   brightness 100
-  Leitura   48/--   blur off          brightness 25
+  Leitura   48/--   blur off          brightness 50
 ```
 
 Build it with `build-app.ps1`. It refuses to apply while the monitor is in a

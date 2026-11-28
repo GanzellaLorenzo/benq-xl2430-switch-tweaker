@@ -37,7 +37,7 @@ class Program
     // nome, blur, brightness, vibrance, intensity (0 = nao mexe)
     static readonly string[] Names    = { "Game", "Medio", "Daily", "Leitura" };
     static readonly uint[]   Blur     = { 1, 1, 1, 0 };
-    static readonly uint[]   Bright   = { 100, 100, 100, 25 };
+    static readonly uint[]   Bright   = { 100, 100, 100, 50 };
     static readonly uint[]   Vibrance = { 10, 10, 10, 9 };
     static readonly uint[]   Intens   = { 24, 22, 20, 0 };
 
@@ -85,7 +85,7 @@ class Program
 
     static string Label(int i)
     {
-        if (i == 3) return "Leitura  ·  blur off  ·  25 de brilho";
+        if (i == 3) return "Leitura  ·  blur off  ·  50 de brilho";
         string[] p = { "0,33 ms", "0,67 ms", "1,00 ms" };
         return Names[i] + "  ·  " + p[i];
     }
@@ -101,7 +101,7 @@ class Program
         Read(mon, VCP_BRIGHT, out bright);
 
         string which = "custom";
-        if (blur == 0 && bright <= 40) which = "Leitura";
+        if (blur == 0 && bright == Bright[3]) which = "Leitura";
         else
             for (int i = 0; i < 3; i++)
                 if (area == 48 && intens == Intens[i]) which = Names[i];
