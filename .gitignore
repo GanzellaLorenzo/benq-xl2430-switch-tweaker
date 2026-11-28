@@ -16,3 +16,6 @@ desktop.ini
 .vs/
 .vscode/
 *.user
+
+# swift build output
+macos/xl2430

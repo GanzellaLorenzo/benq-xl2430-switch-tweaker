@@ -184,6 +184,10 @@ To recreate it after a Windows reinstall, `tools/restore-edid.ps1` writes the
 same EDID block straight to the registry, validates the checksums, and forces the
 driver to re-read it — no CRU needed.
 
+On macOS there is `macos/xl2430.swift`: a small CLI that talks DDC/CI over
+IOAVService, because the common macOS tools do not expose arbitrary VCP codes.
+See [`macos/README.md`](macos/README.md).
+
 ---
 
 ## Credit
