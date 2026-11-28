@@ -218,11 +218,16 @@ class Program
                     ok &= SetVerified(h, VCP_BRIGHT, Bright[idx]);
                     ok &= SetVerified(h, VCP_VIBRANCE, Vibrance[idx]);
 
+                    // Gamma depende do refresh, nao do strobing: a 110 Hz o painel
+                    // perde gamma e o preset 5 (160) compensa. Vale para os quatro
+                    // perfis, inclusive o Leitura com blur off - antes ele ficava
+                    // com o gamma 3 que o app do Mac deixa, e saia lavado.
+                    SetVerified(h, VCP_GAMMA, 160);
+
                     if (Blur[idx] == 1)
                     {
                         SetVerified(h, VCP_AMA, 1);
                         SetVerified(h, VCP_DISPMODE, 2);
-                        SetVerified(h, VCP_GAMMA, 160);
                     }
 
                     msg = ok ? Names[idx] + " aplicado" : "alguma escrita nao confirmou";

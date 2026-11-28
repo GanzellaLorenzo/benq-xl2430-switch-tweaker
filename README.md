@@ -112,13 +112,20 @@ and, for what the firmware itself declares, [`docs/CAPABILITIES.md`](docs/CAPABI
 Brightness and the strobe settings live in the monitor, not per input. If the PC
 is on DisplayPort and the Mac on HDMI, both apps write the same registers:
 
-- Mac applies **Leitura** → brightness 25, blur off for both machines
-- PC applies **Game** → brightness 100, blur on for both machines
+- Mac applies **Leitura** → brightness 70, blur off, gamma 3 for both machines
+- PC applies **Game** → brightness 100, blur on, gamma 5 for both machines
 
 Whichever app ran last wins, and the monitor keeps that state on every input.
 That is expected, not a bug — just run the profile for the machine you are
-sitting at. The PC app restores brightness 100 and blur on, so coming back from
-the Mac only needs one click.
+sitting at. The PC app restores brightness 100, blur on and gamma 5, so coming
+back from the Mac only needs one click.
+
+**Gamma is the one setting that differs on purpose.** This panel loses gamma as
+the refresh rises: at 110 Hz over DisplayPort the correct preset is 5, at 60 Hz
+over HDMI (the Mac) it is 3. Running 5 at 60 Hz crushes the shadows. All four PC
+profiles write gamma 5, including Leitura with blur off — before, gamma was
+written only when blur was on, so Leitura inherited the Mac's gamma 3 and looked
+washed out at 110 Hz.
 
 ---
 
