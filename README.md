@@ -107,6 +107,21 @@ and, for what the firmware itself declares, [`docs/CAPABILITIES.md`](docs/CAPABI
 
 ---
 
+## Using both machines
+
+Brightness and the strobe settings live in the monitor, not per input. If the PC
+is on DisplayPort and the Mac on HDMI, both apps write the same registers:
+
+- Mac applies **Leitura** → brightness 25, blur off for both machines
+- PC applies **Game** → brightness 100, blur on for both machines
+
+Whichever app ran last wins, and the monitor keeps that state on every input.
+That is expected, not a bug — just run the profile for the machine you are
+sitting at. The PC app restores brightness 100 and blur on, so coming back from
+the Mac only needs one click.
+
+---
+
 ## The strobe math
 
 With a large vertical total active, the backlight shuts off when:
