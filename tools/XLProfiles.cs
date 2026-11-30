@@ -34,12 +34,15 @@ class Program
 
     static IntPtr h = IntPtr.Zero;
 
-    // nome, blur, brightness, vibrance, intensity (0 = nao mexe)
+    // 115 Hz VT 1500 HT 2001 — 345 MHz, RGB 8 bpc, Instant ON.
+    // Teto a 115 Hz: Area + (26-Intensity) ≤ 52. Game 48/24=50 ok, Medio 48/22=52
+    // no limite, Daily 48/20=54 estoura e apaga backlight, então Daily é 46/20.
     static readonly string[] Names    = { "Game", "Medio", "Daily", "Leitura" };
     static readonly uint[]   Blur     = { 1, 1, 1, 0 };
     static readonly uint[]   Bright   = { 100, 100, 100, 50 };
     static readonly uint[]   Vibrance = { 10, 10, 10, 9 };
     static readonly uint[]   Intens   = { 24, 22, 20, 0 };
+    static readonly uint[]   Areas    = { 48, 48, 46, 0 };
 
     static IntPtr Open()
     {
@@ -86,7 +89,8 @@ class Program
     static string Label(int i)
     {
         if (i == 3) return "Leitura  ·  blur off  ·  50 de brilho";
-        string[] p = { "0,33 ms", "0,67 ms", "1,00 ms" };
+        // Persistência a 115 Hz VT 1500: 0,32 / 0,65 / 0,97 ms
+        string[] p = { "0,32 ms", "0,65 ms", "0,97 ms" };
         return Names[i] + "  ·  " + p[i];
     }
 
@@ -104,7 +108,7 @@ class Program
         if (blur == 0 && bright == Bright[3]) which = "Leitura";
         else
             for (int i = 0; i < 3; i++)
-                if (area == 48 && intens == Intens[i]) which = Names[i];
+                if (area == Areas[i] && intens == Intens[i]) which = Names[i];
 
         return string.Format("Modo {0} · Area {1} · Intensity {2} · Brilho {3} · Blur {4} · Instant {5}\r\nPerfil: {6}",
             mode == 0 ? "Standard" : "PRESET " + mode, area, intens, bright,
@@ -212,13 +216,13 @@ class Program
                     ok &= SetVerified(h, VCP_BLUR, Blur[idx]);
                     if (Intens[idx] > 0)
                     {
-                        SetVerified(h, VCP_AREA, 48);
+                        SetVerified(h, VCP_AREA, Areas[idx]);
                         ok &= SetVerified(h, VCP_INTENSITY, Intens[idx]);
                     }
                     ok &= SetVerified(h, VCP_BRIGHT, Bright[idx]);
                     ok &= SetVerified(h, VCP_VIBRANCE, Vibrance[idx]);
 
-                    // Gamma depende do refresh, nao do strobing: a 110 Hz o painel
+                    // Gamma depende do refresh, nao do strobing: a 115 Hz o painel
                     // perde gamma e o preset 5 (160) compensa. Vale para os quatro
                     // perfis, inclusive o Leitura com blur off - antes ele ficava
                     // com o gamma 3 que o app do Mac deixa, e saia lavado.

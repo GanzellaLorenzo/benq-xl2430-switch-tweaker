@@ -15,20 +15,21 @@ measurements and the dead ends are documented so nobody has to repeat them.
 | Tool | What it does |
 |---|---|
 | **`XL2430.exe`** | Desktop app. Pick Game / Médio / Daily / Leitura and it applies through DDC. Never touches the picture mode. |
-| **`tools/restore-edid.ps1`** | Recreates the 110 Hz / VT 1500 mode after a Windows reinstall, without CRU. |
+| **`tools/restore-edid.ps1`** | Recreates the 115 Hz / VT 1500 mode after a Windows reinstall, without CRU. |
 | `tools/Caps.cs`, `tools/PerfProbe.cs` | Read the capabilities string; measure DDC latency and frame timing. |
 | `docs/` | VCP map, CRU recipe, performance measurements, troubleshooting. |
 
 ```
 XL2430.exe
-  Game      48/24  0.33 ms  blur on   brightness 100
-  Médio     48/22  0.67 ms  blur on   brightness 100
-  Daily     48/20  1.00 ms  blur on   brightness 100
-  Leitura   48/--   blur off          brightness 50
+  Game      48/24  0.32 ms  blur on   brightness 100
+  Médio     48/22  0.65 ms  blur on   brightness 100
+  Daily     46/20  0.97 ms  blur on   brightness 100
+  Leitura   --     blur off          brightness 50
 ```
 
 Build it with `build-app.ps1`. It refuses to apply while the monitor is in a
 preset, because that would need a write to the picture mode — see below.
+Teto a 115 Hz: `52`, por isso `Daily` é `46/20` (a 110 Hz era `48/20`).
 
 ---
 
@@ -121,11 +122,9 @@ sitting at. The PC app restores brightness 100, blur on and gamma 5, so coming
 back from the Mac only needs one click.
 
 **Gamma is the one setting that differs on purpose.** This panel loses gamma as
-the refresh rises: at 110 Hz over DisplayPort the correct preset is 5, at 60 Hz
+the refresh rises: at 115 Hz over DisplayPort the correct preset is 5, at 60 Hz
 over HDMI (the Mac) it is 3. Running 5 at 60 Hz crushes the shadows. All four PC
-profiles write gamma 5, including Leitura with blur off — before, gamma was
-written only when blur was on, so Leitura inherited the Mac's gamma 3 and looked
-washed out at 110 Hz.
+profiles write gamma 5, including Leitura with blur off.
 
 ---
 
@@ -137,8 +136,9 @@ With a large vertical total active, the backlight shuts off when:
 Area + (26 − Intensity) > 6000 / refresh
 ```
 
-At **110 Hz** that ceiling is **54**, so `48 + 6` is exactly at the edge.
-At 120 Hz it drops to 50. Keep your profiles under the limit or the backlight will cut out mid-game.
+At **115 Hz** that ceiling is **52**, so `48/24=50` and `48/22=52` pass, but
+`48/20=54` would cut. That is why `Daily` is `46/20` at 115 Hz.
+At 110 Hz it was 54, at 120 Hz it drops to 50.
 
 ---
 
@@ -178,10 +178,13 @@ More in [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md).
 Monitor   BenQ Zowie XL2430   FW V014-20190306   panel AUO M240HW01 V8
 Scaler    MStar 8556T
 Host      Windows 10 19045 · GTX 970 · DisplayPort
-Mode      1920x1080 @ 110 Hz, HT 2001 / VT 1502 (330.61 MHz)
+Mode      1920x1080 @ 115 Hz, HT 2001 / VT 1500 (345,17 MHz)  RGB 8 bpc
 ```
 
-The 110 Hz / VT 1502 mode was built with [ToastyX CRU](https://www.monitortests.com/forum/Thread-Custom-Resolution-Utility-CRU). Recipe in [`docs/CRU-CONFIG.md`](docs/CRU-CONFIG.md).
+115 Hz VT 1500 is the maximum with HT 2001 that keeps RGB 8 bpc (345 MHz < 360)
+and `Instant ON` without static double on this panel. 110 Hz VT 1500 gave double
+with `ON` even after factory + 10 min off; 120 Hz VT 1499 hits YCbCr 422 on HBR.
+Recipe in [`docs/CRU-CONFIG.md`](docs/CRU-CONFIG.md).
 
 To recreate it after a Windows reinstall, `tools/restore-edid.ps1` writes the
 same EDID block straight to the registry, validates the checksums, and forces the
