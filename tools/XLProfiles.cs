@@ -45,18 +45,18 @@ class Program
     // no limite, Daily 48/20=54 estoura e apaga backlight, então Daily é 46/20.
     // Valorant portado do XL2546K (ZOWIE Valorant Mode): Black eQ 4, Vibrance 13,
     // Sharp 8, Gamma 5, Color Temp R89 G94 B94, Bright 80, Contrast 53.
-    static readonly string[] Names    = { "Game", "Medio", "Daily", "Leitura", "Valorant", "Valorant+" };
-    static readonly uint[]   Blur     = { 1, 1, 1, 0, 1, 1 };
-    static readonly uint[]   Bright   = { 100, 100, 100, 50, 80, 100 };
-    static readonly uint[]   Vibrance = { 10, 10, 10, 9, 13, 13 };
-    static readonly uint[]   Intens   = { 24, 22, 20, 0, 24, 24 };
-    static readonly uint[]   Areas    = { 48, 48, 46, 0, 48, 48 };
-    static readonly uint[]   BlackEQ  = { 0, 0, 0, 0, 4, 8 };
-    static readonly uint[]   Sharps   = { 0, 0, 0, 0, 8, 8 };
-    static readonly uint[]   Contrasts= { 0, 0, 0, 0, 53, 53 };
-    static readonly uint[]   RGain    = { 0, 0, 0, 0, 89, 95 };
-    static readonly uint[]   GGain    = { 0, 0, 0, 0, 94, 100 };
-    static readonly uint[]   BGain    = { 0, 0, 0, 0, 94, 99 };
+    static readonly string[] Names    = { "Game", "Medio", "Daily", "Leitura", "Valorant", "Valorant+", "Valorant M" };
+    static readonly uint[]   Blur     = { 1, 1, 1, 0, 1, 1, 1 };
+    static readonly uint[]   Bright   = { 100, 100, 100, 50, 80, 100, 80 };
+    static readonly uint[]   Vibrance = { 10, 10, 10, 9, 13, 13, 13 };
+    static readonly uint[]   Intens   = { 24, 22, 20, 0, 24, 24, 22 };
+    static readonly uint[]   Areas    = { 48, 48, 46, 0, 48, 48, 48 };
+    static readonly uint[]   BlackEQ  = { 0, 0, 0, 0, 4, 8, 4 };
+    static readonly uint[]   Sharps   = { 0, 0, 0, 0, 8, 8, 8 };
+    static readonly uint[]   Contrasts= { 0, 0, 0, 0, 53, 53, 53 };
+    static readonly uint[]   RGain    = { 0, 0, 0, 0, 89, 95, 89 };
+    static readonly uint[]   GGain    = { 0, 0, 0, 0, 94, 100, 94 };
+    static readonly uint[]   BGain    = { 0, 0, 0, 0, 94, 99, 94 };
 
     static IntPtr Open()
     {
@@ -105,6 +105,7 @@ class Program
         if (i == 3) return "Leitura  ·  blur off  ·  50 de brilho";
         if (i == 4) return "Valorant  ·  0,32 ms  ·  Black eQ 4";
         if (i == 5) return "Valorant+  ·  0,32 ms  ·  Black eQ 8";
+        if (i == 6) return "Valorant M  ·  0,65 ms  ·  Black eQ 4";
         // Persistência a 115 Hz VT 1500: 0,32 / 0,65 / 0,97 ms
         string[] p = { "0,32 ms", "0,65 ms", "0,97 ms" };
         return Names[i] + "  ·  " + p[i];
@@ -147,7 +148,7 @@ class Program
         public Form1()
         {
             Text = "XL2430";
-            ClientSize = new Size(540, 380);
+            ClientSize = new Size(540, 420);
             FormBorderStyle = FormBorderStyle.FixedSingle;
             MaximizeBox = false;
             StartPosition = FormStartPosition.CenterScreen;
@@ -185,13 +186,13 @@ class Program
             result = new Label();
             result.Font = new Font("Segoe UI", 9f);
             result.ForeColor = Color.Silver;
-            result.SetBounds(16, 324, 508, 20);
+            result.SetBounds(16, 360, 508, 20);
             Controls.Add(result);
 
             var restore = new Button();
             restore.Text = "Restaurar Standard (escreve 0xDC, pode travar)";
             restore.Font = new Font("Segoe UI", 8f);
-            restore.SetBounds(16, 344, 508, 22);
+            restore.SetBounds(16, 380, 508, 22);
             restore.FlatStyle = FlatStyle.Flat;
             restore.FlatAppearance.BorderColor = Color.FromArgb(63, 63, 70);
             restore.BackColor = Color.FromArgb(39, 39, 42);
